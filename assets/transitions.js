@@ -252,7 +252,10 @@
 
   // Apply reveal class + stagger delay
   let i = 0;
+  // Phones and tablets: show sections straight away (scroll-in animations make touch scrolling stutter)
+  const touchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
   nodes.forEach(el=>{
+    if(touchDevice) return;
     if(el.classList.contains('hero') || el.closest('.hero')) return;
     // Very tall blocks (e.g. a full Gazette issue) can never be 12% visible, so show them straight away
     if(el.offsetHeight > window.innerHeight * 1.2 || el.closest('.gz-issue, .gz-hub')) return;

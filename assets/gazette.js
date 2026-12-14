@@ -157,7 +157,7 @@
       '<div class="gz-latest-card">' +
         '<div><div class="gz-kicker">Latest issue</div>' +
         '<h3>' + esc(GZ.issueTitle(L)) + '</h3>' +
-        '<p class="muted">' + esc(GZ.formatDate(L.date)) + ' · ' + (L.pages || '?') + ' pages · ' + (L.notices || 0) + ' notices</p></div>' +
+        '<p class="muted">' + esc(GZ.formatDate(L.date)) + ' · ' + GZ.plural(L.pages || 0, 'page') + ' · ' + GZ.plural(L.notices || 0, 'notice') + '</p></div>' +
         '<div class="gz-latest-ctas">' +
           '<a class="btn primary" href="' + esc(L.page) + '">Read &amp; search online</a>' +
           (L.pdf ? '<a class="btn btn-outline" href="' + esc(L.pdf) + '" download>Download PDF' + (L.size ? ' (' + GZ.fmtSize(L.size) + ')' : '') + '</a>' : '') +
@@ -215,6 +215,8 @@
     if (pre) run();
   };
 
+  GZ.plural = function(n, w){ n = +n || 0; return n + ' ' + w + (n === 1 ? '' : 's'); };
+
   /* ---------- Issue page ---------- */
   GZ.renderIssueBody = function(meta, notices){
     const nums = notices.filter(n => n.no);
@@ -222,7 +224,7 @@
 '<section class="section gz-issue">\n  <div class="container">\n' +
 '    <div class="badge"><span class="dot"></span><a href="gazette.html">Kenya Gazette</a></div>\n' +
 '    <h1 class="gz-issue-title">' + esc(GZ.issueTitle(meta)) + '</h1>\n' +
-'    <p class="muted gz-issue-meta">Published ' + esc(GZ.formatDate(meta.date)) + ' · ' + meta.pages + ' pages · ' + nums.length + ' gazette notices</p>\n' +
+'    <p class="muted gz-issue-meta">Published ' + esc(GZ.formatDate(meta.date)) + ' · ' + GZ.plural(meta.pages, 'page') + ' · ' + GZ.plural(nums.length, 'gazette notice') + '</p>\n' +
 '    <div class="gz-issue-ctas">\n' +
 (meta.pdf ? '      <a class="btn primary" href="' + esc(meta.pdf) + '" download>Download PDF (' + GZ.fmtSize(meta.size) + ')</a>\n'
   : '      <a class="btn primary" href="' + GZ.OFFICIAL_URL + '" target="_blank" rel="noopener">Official Gazette (Kenya Law)</a>\n') +
@@ -244,6 +246,7 @@ notices.map(n =>
   '<a href="#" data-gz-copy="' + n.id + '">Copy link</a><a class="gz-req" href="' + esc(GZ.removalHref(meta, n, true)) + '">Request removal or correction</a></div>\n' +
 '      </article>\n').join('') +
 '    </div>\n' +
+'    <div class="gz-help gz-help-issue">\n      <div>\n        <h3>What these notices mean</h3>\n        <p class="muted">Common notices include lost title deeds (a replacement title may issue after the notice period), succession causes (objections are made in the court named), changes of name and company deregistrations. Time limits may apply, so read each notice carefully. This page is general information, not legal advice.</p>\n        <p class="muted">If you would like advice on the steps that apply to you, you can contact Rodgers Mwangi &amp; Company Advocates.</p>\n      </div>\n      <div class="gz-help-ctas">\n        <a class="btn primary" href="https://wa.me/254795973253?text=Good%20day%2C%20I%20have%20a%20question%20about%20a%20Kenya%20Gazette%20notice.">WhatsApp</a>\n        <a class="btn btn-outline" href="contact.html">Contact us</a>\n      </div>\n    </div>\n' +
 '    <p class="legal gz-disclaimer">This is an unofficial, text-searchable copy of the Kenya Gazette published by the Government Printer, provided by Rodgers Mwangi &amp; Company Advocates for convenience. Text was extracted automatically and may contain errors; always rely on the official Gazette. ' + (meta.pdf ? '' : 'The PDF of this issue has been withdrawn from this website. ') + 'Named in a notice and want it removed or corrected? <a href="' + esc(GZ.removalHref(meta, null)) + '">Request removal or correction</a> (see our <a href="privacy.html#gazette">Privacy Notice</a>); we respond within 14 days. Need help acting on a notice (a lost title, a succession cause or an objection)? <a href="contact.html">Contact us</a>.</p>\n' +
 '  </div>\n</section>\n';
   };
