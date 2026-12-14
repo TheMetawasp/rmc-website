@@ -41,6 +41,7 @@ function pageShell({ title, desc, canonical, body, scripts = '', jsonld = '' }){
   set(/(property="og:description" content=")[^"]*/g, esc(desc));
   set(/(name="twitter:description" content=")[^"]*/g, esc(desc));
   set(/(property="og:url" content=")[^"]*/g, canonical);
+  out = out.replace(/<script type="application\/ld\+json">\{"@context": "https:\/\/schema.org", "@type": "BreadcrumbList"[\s\S]*?<\/script>\n?/, '');
   if (jsonld) out = out.replace('</head>', jsonld + '\n</head>');
   if (scripts) out = out.replace('<script src="assets/transitions.js"></script>', '<script src="assets/transitions.js"></script>\n' + scripts);
   return out;
@@ -143,7 +144,7 @@ async function processGazettes(){
       };
       const title = GZ.issueTitle(meta) + ' – ' + GZ.formatDate(meta.date) + ' (Searchable) | RMC Advocates';
       const desc = 'Read, search and download the Kenya Gazette of ' + GZ.formatDate(meta.date) + ' (Vol. ' + meta.vol + ' No. ' + meta.no + ')' +
-        (nums.length ? ': ' + nums.length + ' gazette notices, Nos. ' + nums[0].no + ' to ' + nums[nums.length - 1].no : '') + '. Unofficial searchable copy.';
+        (nums.length ? ': ' + (nums.length === 1 ? '1 gazette notice, No. ' + nums[0].no : nums.length + ' gazette notices, Nos. ' + nums[0].no + ' to ' + nums[nums.length - 1].no) : '') + '. Unofficial searchable copy.';
       wr(meta.page, pageShell({ title, desc, canonical: SITE + meta.page, body: GZ.renderIssueBody(meta, notices),
         scripts: '<script src="assets/gazette.js"></script>\n<script>GZ.initIssuePage();</script>' }));
       wr(meta.text, '(window.GZ_TEXT = window.GZ_TEXT || {})[' + JSON.stringify(slug) + '] = ' + JSON.stringify({ pages }) + ';\n');
