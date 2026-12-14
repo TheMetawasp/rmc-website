@@ -1,0 +1,76 @@
+# RMC Advocates website: process new uploads and publish.
+# Drop a Kenya Gazette PDF into inbox/gazette/ or a Word article (.docx) into inbox/articles/
+# and the site updates itself within a few minutes.
+name: Update and publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the website files
+        uses: actions/checkout@v4
+
+      - name: Check the inbox
+        id: inbox
+        run: |
+          n=$(find inbox -type f \( -iname '*.pdf' -o -iname '*.docx' \) 2>/dev/null | wc -l)
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          echo "Files waiting in inbox: $n"
+
+      - name: Set up Node
+        if: steps.inbox.outputs.count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Process new Gazettes and articles
+        if: steps.inbox.outputs.count != '0'
+        run: |
+          npm install --no-save --no-audit --no-fund pdfjs-dist@3.11.174 mammoth@1.12.3
+          node tools/build.mjs
+
+      - name: Save the generated pages
+        if: steps.inbox.outputs.count != '0'
+        run: |
+          git config user.name "RMC Website Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- . ':!node_modules' ':!.build-summary.txt' ':!package.json' ':!package-lock.json'
+          if git diff --cached --quiet; then echo "No changes"; else
+            git commit -m "Website update: $(cat .build-summary.txt | cut -c1-200)"
+            git push
+          fi
+
+      - name: Prepare the site for publishing
+        run: |
+          mkdir -p _site
+          rsync -a --delete \
+            --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'node_modules' \
+            --exclude 'inbox' --exclude 'tools' --exclude 'content' \
+            --exclude 'package.json' --exclude 'package-lock.json' --exclude '.build-summary.txt' \
+            --exclude 'gazette-admin.html' --exclude 'README*' \
+            ./ _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
