@@ -1906,3 +1906,50 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .article-end p{ margin: 0 0 16px; }
 .article-end .legal{ margin-top: 16px; color: rgba(11, 18, 32, .55); font-size: 13px; }
 .article-back{ display: inline-block; margin-top: 26px; font-family: var(--f-sans); font-size: 13px; font-weight: 600; color: #17365c; text-decoration: none; }
+
+/* =====================================================================
+   Dec 2026: mobile contact bar (WhatsApp / Call / Email) + Gazette help on issue pages
+   ===================================================================== */
+.m-contact-bar{display:none}
+@media (max-width: 760px){
+  .m-contact-bar{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;
+    position:fixed;left:0;right:0;bottom:0;z-index:900;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(10,20,34,.96);border-top:1px solid rgba(183,164,107,.45);
+    box-shadow:0 -8px 24px rgba(0,0,0,.25)
+  }
+  .m-contact-bar a{
+    display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;
+    font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;
+    color:#f4efe3;border:1px solid rgba(212,180,106,.7)
+  }
+  .m-contact-bar a.mcb-wa{background:#d4b46a;color:#0f1f3a;border-color:#d4b46a}
+  .m-contact-bar a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  body{padding-bottom:76px}
+  #rmc-consent{bottom:84px}
+}
+.gz-help-issue{margin:28px 0 18px}
+.gz-help-issue p + p{margin-top:8px}
+.hero .btn.hero-wa{background:#d4b46a;color:#0f1f3a;border-color:#d4b46a;font-weight:600}
+.hero .btn.hero-wa:hover{background:#e0c27c;color:#0f1f3a}
+
+/* =====================================================================
+   Dec 2026: smoother scrolling on phones and tablets
+   - phone-sized photos (about 100 KB instead of 650 KB and 530 KB)
+   - no live blur behind floating bars (expensive on phone graphics chips)
+   ===================================================================== */
+@media (max-width: 980px){
+  .hero.hero-photo{
+    background-image: linear-gradient(90deg, rgba(10,20,34,.82) 0%, rgba(10,20,34,.55) 45%, rgba(10,20,34,.35) 100%), url("assets/images/hero-nairobi-clean-m.jpg");
+  }
+  .section.credibility{
+    background-image: linear-gradient(90deg, rgba(10,20,34,.88) 0%, rgba(10,20,34,.70) 45%, rgba(10,20,34,.55) 100%), url("assets/law-library-m.jpg");
+  }
+}
+@media (max-width: 980px), (hover: none), (pointer: coarse){
+  .mini-bar{ -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 28, 52, .97); }
+  .person-card{ -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mini-bar.show{ box-shadow: 0 6px 16px rgba(0, 0, 0, .16); }
+}
+@media (max-width: 760px){ .to-top{ bottom: 92px; right: 16px; } }
